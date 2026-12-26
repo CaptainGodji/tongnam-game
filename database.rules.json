@@ -1,0 +1,45 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-Z2-9]{5}$/)",
+        ".write": "auth != null && !newData.exists() && data.child('meta/host').val() === auth.uid",
+        "meta": {
+          ".write": "auth != null && $code.matches(/^[A-Z2-9]{5}$/) && newData.exists() && (!data.exists() || data.child('at').val() < now - 86400000 || data.parent().child('players').child(auth.uid).exists())",
+          ".validate": "newData.hasChildren(['host', 'round', 'at'])",
+          "host": {".validate": "newData.isString() && newData.val().length < 129"},
+          "round": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000"},
+          "at": {".validate": "newData.val() === now"},
+          "$other": {".validate": false}
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('meta').exists()",
+            ".validate": "newData.hasChildren(['n', 's', 't'])",
+            "n": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"},
+            "s": {".validate": "newData.isString() && newData.val().length <= 400"},
+            "t": {".validate": "newData.val() === now"},
+            "$other": {".validate": false}
+          }
+        },
+        "world": {
+          ".write": "auth != null && data.parent().child('meta/host').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length <= 8000"
+        },
+        "ev": {
+          "$id": {
+            ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid && data.parent().parent().child('players').child(auth.uid).exists()) || (!newData.exists() && (data.child('u').val() === auth.uid || data.parent().parent().child('meta/host').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['u', 'e', 't'])",
+            "u": {".validate": "newData.isString()"},
+            "e": {".validate": "newData.isString() && newData.val().length <= 3000"},
+            "t": {".validate": "newData.val() === now"},
+            "$other": {".validate": false}
+          }
+        },
+        "$other": {".validate": false}
+      }
+    }
+  }
+}
